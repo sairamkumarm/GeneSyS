@@ -1,116 +1,42 @@
 # GeneSyS
 
-Generic Sync System
+## Introduction
 
-GeneSyS is a lightweight, file-level sync tool that keeps two folders identical. It works over QUIC for fast, stable transfers and uses a small `.genesys` directory to track file metadata. Both sides run the same binary. One side acts as the **local** executor, the other as the **remote** server.
-
-GeneSyS keeps decisions simple: add, overwrite, delete, or skip. No cloud, no accounts, no hidden magic.
-
----
-## Features
-
-GeneSyS provides a predictable sync model:
-
-**Single binary**
-One executable handles both modes, `serve` and `sync`.
-
-**QUIC streaming**
-Fast, low-latency transfers with modern congestion control.
-
-**Minimal metadata**
-A tiny SQLite DB inside `.genesys` stores UUIDs, names, sizes, timestamps, and per-file hashes.
-
-**Deterministic diffing**
-Each run builds a local snapshot, compares it with the remote snapshot, and produces a clear action set.
-
-**Two-way aware, one-way controlled**
-Sync direction is explicit. Only the initiating side performs the final decision and reconciliation.
-
-**Platform-neutral**
-Runs anywhere Windows or Termux can handle a filesystem and SQLite.
+GeneSyS is a lightweight, deterministic, and content-driven file synchronization system. It uses a single binary to act as both client and server, allowing any directory to become a sync-enabled repository. Syncing is metadata-first, fully two-way per command, and relies on QUIC as a high-performance transport layer.
 
 ---
 
-## How It Works
+## Features and Benefits
 
-1. **Each folder has a `.genesys` directory**
-   This stores the internal database and metadata.
-
-2. **Local side runs a scan**
-   It updates metadata for new, removed, or modified files before any sync occurs.
-
-3. **Remote exposes its snapshot**
-   Running `genesys serve` makes the folder's metadata and files available over QUIC.
-
-4. **Local pulls the snapshot**
-   It compares UUID sets and metadata to determine exact actions.
-
-5. **Local sends back an action plan**
-   The remote applies deletes, renames, creates, and overwrites exactly as instructed.
-
-6. **Remote recalculates metadata**
-   After changes, the remote updates its local snapshot to match reality.
-
-7. **Both sides end fully aligned**
-   UUIDs, names, sizes, timestamps, and content hashes match.
+* **Single Binary, Multiple Roles**: Acts as both client and server; no separate daemon required.
+* **Content-Addressed Syncing**: File identity determined by path and hash; guarantees accuracy.
+* **Unidirectional Per Command**: `push` and `pull` are independent, avoiding merge conflicts.
+* **Explicit Deletion Handling**: Tombstones preserve deletion intent; can be cleared on demand.
+* **QUIC Transport**: Fast, parallelized file transfers with dedicated streams.
+* **Multiple Remotes Supported**: Add, list, and delete multiple remote endpoints.
+* **Deterministic and Replay-Safe**: All operations are predictable and idempotent.
+* **Future-Ready**: Plans for remote metadata caching and multi-remote automated pushes.
 
 ---
 
-## Sync Logic
+## Commands
 
-### When comparing snapshots:
-
-* UUID in both, metadata identical:
-  skip
-
-* UUID in both, metadata differs:
-  overwrite
-
-* UUID only in local:
-  create on remote
-
-* UUID only on remote:
-  delete on remote
-
-* Filename changed, UUID matches:
-  rename
-
-This keeps behavior stable, predictable, and safe.
+* `genesys init <folder>`: Initialize a folder as a GeneSyS repo.
+* `genesys serve --port <n>`: Start the server to expose QUIC endpoints.
+* `genesys remote add <name> <quic://ip:port>`: Add a remote.
+* `genesys remote list`: List all configured remotes.
+* `genesys remote delete <name>`: Remove a remote.
+* `genesys pull <remote>`: Pull changes from a remote to local.
+* `genesys push <remote>`: Push local changes to a remote.
+* `genesys clean`: Optional; clears tombstones after explicit intent.
 
 ---
 
-## Commands (conceptual)
+## Use Cases
 
-```
-genesys init <folder>
-    Initializes .genesys and builds the metadata DB.
+1. **Personal Multi-Device Sync**: Keep files in sync between multiple computers or laptops without cloud reliance.
+2. **Government/Enterprise Secure Sync**: Metadata-first and explicit deletion handling makes it suitable for sensitive environments.
+3. **Edge Devices and Low-Powered Systems**: Server-only mode allows lightweight devices to participate without initiating sync.
+4. **Incremental Backup**: Push-only or pull-only workflows allow incremental backups without destructive merges.
+5. **Auditable File State**: Git-style deterministic state and tombstones provide a clear history of changes and deletions.
 
-genesys scan <folder>
-    Refreshes metadata without contacting any remote.
-
-genesys serve <folder> --port 4433
-    Exposes the folder metadata and file streams over QUIC.
-
-genesys sync <folder> <remote-address>
-    Pulls remote snapshot, computes diff, sends actions, applies results.
-```
-
----
-
-## Ideal Use Cases
-
-Personal two-device sync.
-Phone to laptop.
-Laptop to server.
-Photos. Documents. Music. Code.
-Anything where you want deterministic, offline-friendly folder mirroring without cloud dependencies.
-
----
-
-## Status
-
-Under active development.
-Design is stable.
-Implementation work is iterative.
-
----
