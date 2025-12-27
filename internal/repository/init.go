@@ -1,38 +1,40 @@
 package repository
 
 import (
+	// "errors"
+	// "fmt"
 	"errors"
-	"fmt"
 	"genesys/internal/database"
 	"genesys/internal/util"
 	"os"
 	"path/filepath"
 )
- 
+
+// Attempts to initialised a genesys repo, returns 3 possible status codes
+// - Code: 0 if successfully initialised repo
+// - Code: 1 if error during initialisaton of repo
+// - Code: 2 if already initialised repo
 func InitOrLoadRepo(path string) (int, error) {
-	if path=="" {
-		path="."
+	if path == "" {
+		path = "."
 	}
 	absPath, err := filepath.Abs(path)
 	if err != nil {
 		return 1, err
 	}
-	folderPath:=filepath.Join(absPath,".genesys")
-	exists, err := util.IsValidGeneSySFolder(folderPath)
-	if err != nil {
-		if	errors.Is(err, os.ErrNotExist){
-			if err := os.MkdirAll(folderPath, 0755); err!=nil {
-				return 1, errors.New("error creating .genesys/ folder")
-			}
-		} else {
-			return 1, errors.New(fmt.Sprint(err, folderPath))	
+	shouldCreate, err := util.ShouldCreateGeneSySFolder(absPath)
+	folderPath := filepath.Join(absPath, ".genesys")
+	if shouldCreate {
+		err = os.MkdirAll(folderPath, 0755)
+		if err != nil {
+			return 1, err //could not create
 		}
-	} else if !exists {
-		return 1, errors.New("invalid state: .genesys is nonexistant, without validation error")
+	} else {
+		if err!=nil && !errors.Is(err,os.ErrNotExist) {
+			return 1, err //should not create because of errors
+		}
+		//should not create cause it exists
 	}
-	status, err := database.AttemptInitSQLite(folderPath)
-	if err != nil {
-		return 1, err
-	}
-	return status, nil
+	status, err := database.AttemptInitSQLite(folderPath) //will try to create and/or check db state
+	return status, err
 }

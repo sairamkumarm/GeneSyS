@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-//Checks if 3 tables need for execution are initialised properly
+//Checks if tables `files`,`remotes`, and `metadata` are initialised
 func IsStateDBInitialised(db *sql.DB) bool {
 	required := map[string]bool{
 		"files":    false,

@@ -1,10 +1,30 @@
 /*
-Copyright © 2025 NAME HERE <EMAIL ADDRESS>
+GeneSyS Generic Sync System
+Copyright (c) 2025 Sairamkumar M <sairamkumar.m@outlook.com>
+
+This Program is free software; you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This Program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+IMPORTANT: This Program is also subject to the Additional Terms defined
+in the TRADEMARK_AND_ATTRIBUTION_POLICY.md file included in this distribution,
+specifically concerning the use of the names "GeneSyS" and "Generic Sync System",
+misrepresentation, and required attribution.
 */
 package cmd
 
 import (
-	"fmt"
+	// "fmt"
+	"genesys/internal/helper"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -15,12 +35,15 @@ var rootCmd = &cobra.Command{
 	Use:   "genesys",
 	Short: "GeneSyS",
 	Long: `GeneSyS is a lightweight, file-level sync tool that keeps two folders identical.
-It works over QUIC for fast, stable transfers and uses a small .genesys directory to track file metadata.
+It works over QUIC for fast, stable transfers and uses a small .genesys di rectory to track file metadata.
 Both sides run the same binary. One side acts as the **local** executor, the other as the **remote** server.`,
 	// Uncomment the following line if your bare application
 	// has an action associated with it:
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("Root running")
+		helper.PrintBanner()
+		if len(args)==0 {
+			cmd.Help()
+		}
 	},
 }
 
@@ -34,6 +57,8 @@ func Execute() {
 }
 
 func init() {
+	rootCmd.AddCommand(initCmd, remoteCmd)
+	rootCmd.SilenceUsage = true
 	// Here you will define your flags and configuration settings.
 	// Cobra supports persistent flags, which, if defined here,
 	// will be global for your application.

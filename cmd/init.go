@@ -1,5 +1,5 @@
 /*
-Copyright © 2025 NAME HERE <EMAIL ADDRESS>
+Copyright © 2025 SAIRAMKUMAR M <sairamkumar.m@outlook.cim>
 */
 package cmd
 
@@ -12,37 +12,43 @@ import (
 
 // initCmd represents the init command
 var initCmd = &cobra.Command{
-	Use:   "init",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
+	Use:   "init [path]",
+	Short: "Initialise a genesys repository",
+	Long: `Initialise a genesys repository,
+If path is not specified, current current directory will be used.
 
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
+Will fail under the following conditions
+- path cannot be accessed
+- path points to a file
+- .genesys/ cannot be created due to permission error
+
+Args:
+  path	(optional, default=".") location to init repo
+
+`,
 	Args: cobra.RangeArgs(0, 1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var target string
+		var targetPath string
 		if len(args) == 0 {
-			target = ""
+			targetPath = "."
 		} else {
-			target = args[0]
+			targetPath = args[0]
 		}
-		status, err := repository.InitOrLoadRepo(target)
+		status, err := repository.InitOrLoadRepo(targetPath)
 		switch status {
 		case 0:
-			fmt.Println("GeneSyS repository initialised at", target)
+			fmt.Println("GeneSyS repository initialised at", targetPath)
 		case 1:
-			fmt.Println("Error during attempted initialisation", target, ", got",err)
+			fmt.Println("Error during initialisation", targetPath)
 		case 2:
-			fmt.Println("GeneSyS repository already initialised at", target)
+			fmt.Println("GeneSyS repository already initialised at", targetPath)
 		}
 		return err
 	},
 }
 
 func init() {
-	rootCmd.AddCommand(initCmd)
+	// rootCmd.AddCommand(initCmd)
 
 	// Here you will define your flags and configuration settings.
 

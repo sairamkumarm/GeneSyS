@@ -31,7 +31,7 @@ func IsValidDir(path string) (error) {
 	}
 	info, err := os.Stat(path)
 	if err != nil {
-		return err
+		return err //should be ErrNotExist if non-existant
 	}
 	if !info.IsDir() {
 		return ErrNotDir

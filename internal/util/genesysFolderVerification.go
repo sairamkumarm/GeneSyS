@@ -3,37 +3,51 @@ package util
 import (
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 )
 
-func IsValidGeneSySFolder(path string) (bool, error) {
+//Looks at folder and decides if genesys folder needs to be created.
+//Returns true when path doesnt exist or a .genesys folder doesnt exist.
+//Returns false when path inaccessible, path points to file, or error in checking if its a valid directory
+func ShouldCreateGeneSySFolder(path string) (bool, error) {
 	absPath, err := filepath.Abs(path)
 	if err != nil {
-		return false, errors.New(fmt.Sprint("error access path:", path))
+		return false, errors.New(fmt.Sprint("error access path:", path)) //cannot access path
 	}
-	exists:= PathExists(absPath)
+	exists := PathExists(absPath)
 	if !exists {
-		return false, os.ErrNotExist
-	} 
-	dirPath:= filepath.Join(absPath, ".genesys")
+		return true, nil //pointing to non existant path
+	}
+	err = IsValidDir(absPath)
+	if err != nil {
+		return false, err //pointing to non directory
+	}
+	dirPath := filepath.Join(absPath, ".genesys")
 	exists = PathExists(dirPath)
-	if !exists {
-		return false, os.ErrNotExist
+	if exists {
+		err = IsValidDir(dirPath)
+		if err != nil {
+			return false, err //.genesys is not a directory
+		}
+		return false, nil //.genesys is a directory, BEST CASE
 	}
-	err = IsValidDir(dirPath)
-	return err==nil,err
+	return true, nil //.genesys doesnt exist
 }
 
+// Checks if, path is a valid and is a genesys repository, i.e has a .genesys metadata folder
+// returns (bool, error)
 func IsInitialisedGeneSySRepo(path string) (bool, error) {
-	folderExists, err := IsValidGeneSySFolder(path)
+	shouldCreate, err := ShouldCreateGeneSySFolder(path)
 	if err != nil {
 		return false, err
+	}
+	if shouldCreate {
+		return false, nil
 	}
 
-	dbReady, err := IsStateDBInitialisedFromDirPath(filepath.Join(path,".genesys"))
+	dbReady, err := IsStateDBInitialisedFromDirPath(filepath.Join(path, ".genesys"))
 	if err != nil {
 		return false, err
 	}
-	return folderExists && dbReady, nil
+	return !shouldCreate && dbReady, nil
 }

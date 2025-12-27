@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestIsValidGeneSySFolder(t *testing.T) {
+func TestShouldCreateGeneSySFolder(t *testing.T) {
 	tests := []struct {
 		name     string
 		setup    func(base string) string
@@ -20,16 +20,16 @@ func TestIsValidGeneSySFolder(t *testing.T) {
 			setup: func(base string) string {
 				return filepath.Join(base, "does_not_exist")
 			},
-			wantBool: false,
-			wantErr:  os.ErrNotExist,
+			wantBool: true,
+			wantErr:  nil,
 		},
 		{
 			name: "BaseExistsButGenesysMissing",
 			setup: func(base string) string {
 				return base
 			},
-			wantBool: false,
-			wantErr:  os.ErrNotExist,
+			wantBool: true,
+			wantErr:  nil,
 		},
 		{
 			name: "GenesysIsFileNotDir",
@@ -52,7 +52,7 @@ func TestIsValidGeneSySFolder(t *testing.T) {
 				}
 				return base
 			},
-			wantBool: true,
+			wantBool: false,
 			wantErr:  nil,
 		},
 	}
@@ -62,7 +62,7 @@ func TestIsValidGeneSySFolder(t *testing.T) {
 			base := t.TempDir()
 			path := tt.setup(base)
 
-			gotBool, gotErr := IsValidGeneSySFolder(path)
+			gotBool, gotErr := ShouldCreateGeneSySFolder(path)
 
 			if gotBool != tt.wantBool {
 				t.Errorf("expected bool %v, got %v", tt.wantBool, gotBool)
@@ -76,10 +76,10 @@ func TestIsValidGeneSySFolder(t *testing.T) {
 }
 func TestIsInitialisedGeneSySRepo(t *testing.T) {
 
-	t.Run("InvalidBaseFolder", func(t *testing.T) {
+	t.Run("NonExistantBaseFolder", func(t *testing.T) {
 		_, err := IsInitialisedGeneSySRepo("does/not/exist")
-		if !errors.Is(err, os.ErrNotExist) {
-			t.Errorf("expected os.ErrNotExist, got %v", err)
+		if err!=nil {
+			t.Errorf("expected nil, got %v", err)
 		}
 	})
 
@@ -113,7 +113,7 @@ func TestIsInitialisedGeneSySRepo(t *testing.T) {
 		// 	t.Fatalf("setup error: %v", err)
 		// }
 		// db.Close()
-		f, err :=os.Create(filepath.Join(genesys,"state.db"))
+		f, err := os.Create(filepath.Join(genesys, "state.db"))
 		if err != nil {
 			t.Fatalf("setup error: %v", err)
 		}

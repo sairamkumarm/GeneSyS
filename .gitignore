@@ -1,2 +1,4 @@
 go.sum
 dev-help/
+genesys.exe
+.vscode/launch.json
