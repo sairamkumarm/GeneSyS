@@ -10,10 +10,11 @@ import (
 	"path/filepath"
 )
 
-// Attempts to initialised a genesys repo, returns 3 possible status codes
-// - Code: 0 if successfully initialised repo
-// - Code: 1 if error during initialisaton of repo
-// - Code: 2 if already initialised repo
+// Attempts to initialised a genesys repo, returns 4 possible status codes
+//  - 0 : successfully initialised repo
+//  - 1 : error during initialisaton of repo
+//  - 2 : already initialised repo
+//  - 3 : migration performed
 func InitOrLoadRepo(path string) (int, error) {
 	if path == "" {
 		path = "."

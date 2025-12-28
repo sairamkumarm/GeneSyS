@@ -37,11 +37,13 @@ Args:
 		status, err := repository.InitOrLoadRepo(targetPath)
 		switch status {
 		case 0:
-			fmt.Println("GeneSyS repository initialised at", targetPath)
+			fmt.Println("GeneSyS repository initialised : ", targetPath)
 		case 1:
-			fmt.Println("Error during initialisation", targetPath)
+			fmt.Println("Error during initialisation : ", targetPath)
 		case 2:
-			fmt.Println("GeneSyS repository already initialised at", targetPath)
+			fmt.Println("GeneSyS repository already initialised : ", targetPath)
+		case 3:
+			fmt.Println("GeneSyS repository already initialised, migrations performed : ",targetPath)
 		}
 		return err
 	},

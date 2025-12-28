@@ -1,7 +1,6 @@
 package util
 
 import (
-	"database/sql"
 	"errors"
 	"os"
 	"path/filepath"
@@ -73,107 +72,4 @@ func TestShouldCreateGeneSySFolder(t *testing.T) {
 			}
 		})
 	}
-}
-func TestIsInitialisedGeneSySRepo(t *testing.T) {
-
-	t.Run("NonExistantBaseFolder", func(t *testing.T) {
-		_, err := IsInitialisedGeneSySRepo("does/not/exist")
-		if err!=nil {
-			t.Errorf("expected nil, got %v", err)
-		}
-	})
-
-	t.Run("ValidFolderButNoDB", func(t *testing.T) {
-		base := t.TempDir()
-		genesys := filepath.Join(base, ".genesys")
-		if err := os.Mkdir(genesys, 0755); err != nil {
-			t.Fatalf("setup error: %v", err)
-		}
-
-		_, err := IsInitialisedGeneSySRepo(base)
-		if !errors.Is(err, os.ErrNotExist) {
-			t.Errorf("expected os.ErrNotExist, got %v", err)
-		}
-	})
-
-	t.Run("DBExistsButNotInitialised", func(t *testing.T) {
-		base := t.TempDir()
-
-		genesys := filepath.Join(base, ".genesys")
-		if err := os.Mkdir(genesys, 0755); err != nil {
-			t.Fatalf("setup error: %v", err)
-		}
-
-		// dbPath := filepath.Join(genesys, "state.db")
-		// db, err := sql.Open("sqlite", dbPath)
-		// if err != nil {
-		// 	t.Fatalf("setup error: %v", err)
-		// }
-		// if _, err := db.Exec(`CREATE TABLE placeholder (id TEXT)`); err != nil {
-		// 	t.Fatalf("setup error: %v", err)
-		// }
-		// db.Close()
-		f, err := os.Create(filepath.Join(genesys, "state.db"))
-		if err != nil {
-			t.Fatalf("setup error: %v", err)
-		}
-		f.Close()
-		ok, err := IsInitialisedGeneSySRepo(base)
-		if err != nil {
-			t.Fatalf("expected nil error, got %v", err)
-		}
-		if ok {
-			t.Fatalf("expected false, got true")
-		}
-	})
-
-	t.Run("DBNonExistant", func(t *testing.T) {
-		base := t.TempDir()
-
-		genesys := filepath.Join(base, ".genesys")
-		if err := os.Mkdir(genesys, 0755); err != nil {
-			t.Fatalf("setup error: %v", err)
-		}
-
-		ok, err := IsInitialisedGeneSySRepo(base)
-		if err == nil {
-			t.Fatalf("expected error, got %v", err)
-		}
-		if ok {
-			t.Fatalf("expected false, got true")
-		}
-	})
-
-	t.Run("FullyInitialisedRepo", func(t *testing.T) {
-		base := t.TempDir()
-
-		genesys := filepath.Join(base, ".genesys")
-		if err := os.Mkdir(genesys, 0755); err != nil {
-			t.Fatalf("setup error: %v", err)
-		}
-
-		dbPath := filepath.Join(genesys, "state.db")
-		db, err := sql.Open("sqlite", dbPath)
-		if err != nil {
-			t.Fatalf("setup error: %v", err)
-		}
-
-		_, err = db.Exec(`
-			CREATE TABLE files (id TEXT);
-			CREATE TABLE remotes (id TEXT);
-			CREATE TABLE metadata (id TEXT);
-		`)
-		if err != nil {
-			t.Fatalf("setup error: %v", err)
-		}
-		db.Close()
-
-		ok, err := IsInitialisedGeneSySRepo(base)
-		if err != nil {
-			t.Fatalf("expected nil error, got %v", err)
-		}
-		if !ok {
-			t.Fatalf("expected true, got false")
-		}
-	})
 }

@@ -33,21 +33,3 @@ func ShouldCreateGeneSySFolder(path string) (bool, error) {
 	}
 	return true, nil //.genesys doesnt exist
 }
-
-// Checks if, path is a valid and is a genesys repository, i.e has a .genesys metadata folder
-// returns (bool, error)
-func IsInitialisedGeneSySRepo(path string) (bool, error) {
-	shouldCreate, err := ShouldCreateGeneSySFolder(path)
-	if err != nil {
-		return false, err
-	}
-	if shouldCreate {
-		return false, nil
-	}
-
-	dbReady, err := IsStateDBInitialisedFromDirPath(filepath.Join(path, ".genesys"))
-	if err != nil {
-		return false, err
-	}
-	return !shouldCreate && dbReady, nil
-}
